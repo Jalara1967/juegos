@@ -2,6 +2,11 @@
 // Formato: { id, name, words: [{ word, hint }] }
 const KEY = 'juegos.themes.v1';
 import PACKS from './packs.js';
+import { NEW, MORE } from './packs-extra.js';
+import { picture } from './pictures.js';
+
+const lines = text => text.split(';').join('\n');
+const MORE_DONE = 'juegos.more.v1';
 
 const SEEDED = 'juegos.seeded.v1';
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -33,7 +38,7 @@ const save = list => localStorage.setItem(KEY, JSON.stringify(list));
 export function getThemes() {
   const raw = localStorage.getItem(KEY);
   const list = raw === null ? [] : JSON.parse(raw);
-  const all = [...EXAMPLES, ...Object.entries(PACKS).map(([name, text]) => [name, text.split(';').join('\n')])];
+  const all = [...EXAMPLES, ...Object.entries({ ...PACKS, ...NEW }).map(([name, text]) => [name, lines(text)])];
   const seeded = new Set(JSON.parse(localStorage.getItem(SEEDED) || 'null')
     ?? (raw === null ? [] : EXAMPLES.map(([name]) => name)));
   const fresh = all.filter(([name]) => !seeded.has(name));
@@ -44,6 +49,16 @@ export function getThemes() {
     }
     save(list);
     localStorage.setItem(SEEDED, JSON.stringify([...seeded]));
+  }
+  // Palabras nuevas para temáticas que ya estaban: se añaden una vez, sin repetir
+  if (!localStorage.getItem(MORE_DONE)) {
+    const key = w => picture(w.word).text.toLocaleLowerCase('es');
+    for (const t of list.filter(t => Object.hasOwn(MORE, t.name))) {
+      const have = new Set(t.words.map(key));
+      t.words.push(...parseWords(lines(MORE[t.name])).filter(w => !have.has(key(w))));
+    }
+    save(list);
+    localStorage.setItem(MORE_DONE, '1');
   }
   return list;
 }
