@@ -1,6 +1,9 @@
 // Temáticas: compartidas por todos los juegos, guardadas en el móvil.
 // Formato: { id, name, words: [{ word, hint }] }
 const KEY = 'juegos.themes.v1';
+import PACKS from './packs.js';
+
+const SEEDED = 'juegos.seeded.v1';
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 // Una palabra por línea ("palabra: pista"). Las líneas sin pista admiten comas.
@@ -26,11 +29,22 @@ const EXAMPLES = [
 ];
 const save = list => localStorage.setItem(KEY, JSON.stringify(list));
 
+// Cada temática incluida se añade una sola vez: si la borras, no vuelve
 export function getThemes() {
   const raw = localStorage.getItem(KEY);
-  if (raw !== null) return JSON.parse(raw);
-  const list = EXAMPLES.map(([name, text]) => ({ id: newId(), name, words: parseWords(text) }));
-  save(list);
+  const list = raw === null ? [] : JSON.parse(raw);
+  const all = [...EXAMPLES, ...Object.entries(PACKS).map(([name, text]) => [name, text.split(';').join('\n')])];
+  const seeded = new Set(JSON.parse(localStorage.getItem(SEEDED) || 'null')
+    ?? (raw === null ? [] : EXAMPLES.map(([name]) => name)));
+  const fresh = all.filter(([name]) => !seeded.has(name));
+  if (fresh.length) {
+    for (const [name, text] of fresh) {
+      if (!list.some(t => t.name === name)) list.push({ id: newId(), name, words: parseWords(text) });
+      seeded.add(name);
+    }
+    save(list);
+    localStorage.setItem(SEEDED, JSON.stringify([...seeded]));
+  }
   return list;
 }
 export const getTheme = id => getThemes().find(t => t.id === id);
