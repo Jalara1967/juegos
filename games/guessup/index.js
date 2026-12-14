@@ -1,6 +1,7 @@
 import { h, go, backButton } from '../../js/ui.js';
 import { getThemes } from '../../js/themes.js';
 import { picture } from '../../js/pictures.js';
+import { illustration, preload } from '../../js/photos.js';
 import { celebrate } from '../../js/party.js';
 
 const KEY = 'juegos.guessup.v1';
@@ -71,8 +72,10 @@ function mount(root) {
     if (mine !== run) return; // se salió mientras respondía al permiso
     navigator.wakeLock?.request('screen').then(l => { if (mine === run) wakeLock = l; else l.release(); }).catch(() => {});
 
-    let queue = [], current, playing = false, armed = false, busy = false;
+    let queue = shuffle(theme.words), current, playing = false, armed = false, busy = false;
     const results = [];
+    const warm = () => queue.slice(-4).forEach(w => preload(theme.name, w.word));
+    warm(); // se van descargando durante la cuenta atrás
     const clock = h('strong', {}, '');
     const word = h('div', { className: 'word poster' });
     const answer = ok => {
@@ -87,8 +90,9 @@ function mount(root) {
     const next = () => {
       if (!queue.length) queue = shuffle(theme.words);
       current = queue.pop();
-      const { text, emoji } = picture(current.word);
-      word.replaceChildren(...[emoji && h('div', { className: 'picture' }, emoji), text && h('p', { className: 'huge' }, text)].filter(Boolean));
+      const { text } = picture(current.word);
+      word.replaceChildren(...[illustration(theme.name, current.word), text && h('p', { className: 'huge' }, text)].filter(Boolean));
+      warm();
     };
     const controls = h('div', { className: 'controls' },
       h('button', { className: 'btn', onclick: () => answer(false) }, 'Pasar'),

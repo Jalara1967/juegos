@@ -1,5 +1,16 @@
 import { h, go, backButton } from './ui.js';
 import * as T from './themes.js';
+import { download } from './photos.js';
+
+function downloadButton(label, themes) {
+  const button = h('button', { className: 'btn', onclick: async () => {
+    button.disabled = true;
+    const { total, missing } = await download(themes(), (n, all) => { button.textContent = `Descargando ${n} de ${all}…`; });
+    button.disabled = false; button.textContent = label;
+    alert(`Imágenes listas: ${total - missing.length} de ${total}.` + (missing.length ? `\nSin imagen: ${missing.slice(0, 25).join(', ')}${missing.length > 25 ? '…' : ''}` : ''));
+  } }, label);
+  return button;
+}
 
 export function themesList(root) {
   const file = h('input', { type: 'file', accept: '.json,application/json', hidden: true });
@@ -26,6 +37,8 @@ export function themesList(root) {
     h('button', { className: 'btn primary', onclick: () => go('tema/nuevo') }, '+ Nueva temática'),
     ...T.getThemes().map(t => h('button', { className: 'card', onclick: () => go('tema/' + t.id) },
       h('strong', {}, t.name), h('span', { className: 'muted' }, `${t.words.length} palabras`))),
+    downloadButton('Descargar todas las imágenes', T.getThemes),
+    h('p', { className: 'muted' }, 'Para jugar con imágenes sin internet. Fuentes: Wikipedia y AniList.'),
     h('button', { className: 'btn', onclick: doExport }, 'Exportar'),
     h('button', { className: 'btn', onclick: () => file.click() }, 'Importar'),
     h('p', { className: 'muted' }, 'Al importar, las temáticas con el mismo nombre se sustituyen.'),
@@ -49,6 +62,7 @@ export function themeEdit(root, id) {
       T.saveTheme({ id: theme.id, name: name.value.trim(), words });
       go('temas');
     } }, 'Guardar'),
+    theme.id && downloadButton('Descargar imágenes', () => [T.getTheme(theme.id)]),
     theme.id && h('button', { className: 'btn danger', onclick: () => {
       if (confirm(`¿Borrar "${theme.name}"?`)) { T.deleteTheme(theme.id); go('temas'); }
     } }, 'Borrar temática'));
