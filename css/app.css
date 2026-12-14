@@ -42,3 +42,6 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--primary)}
 .results{list-style:none;margin:0;padding:0}
 .results .ok{color:var(--ok)}
 .results .pass{color:var(--pass)}
+.banned{margin:0;font-size:1.4rem;color:var(--danger)}
+.ticking{animation:tick .5s infinite alternate}
+@keyframes tick{to{transform:scale(1.15)}}
