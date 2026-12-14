@@ -36,7 +36,7 @@ export function themeEdit(root, id) {
   const theme = id === 'nuevo' ? { name: '', words: [] } : T.getTheme(id);
   if (!theme) return go('temas');
   const name = h('input', { type: 'text', value: theme.name, placeholder: 'Nombre de la temática' });
-  const text = h('textarea', { value: T.formatWords(theme.words), placeholder: 'Una palabra por línea (o separadas por comas).\nPista opcional: Perro: mascota' });
+  const text = h('textarea', { value: T.formatWords(theme.words), placeholder: 'Una palabra por línea (o separadas por comas).\nPista opcional: Perro: mascota\nDibujo opcional: Perro 🐶' });
   const count = h('p', { className: 'muted' });
   const update = () => { count.textContent = `${T.parseWords(text.value).length} palabras (las repetidas se quitan)`; };
   text.oninput = update; update();

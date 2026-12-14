@@ -22,3 +22,5 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--primary)}
 .stage{min-height:52vh;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:var(--gap)}
 .big{font-size:2.2rem;font-weight:700;margin:0;overflow-wrap:anywhere}
 .big.danger{color:var(--danger)}
+.picture{font-size:6rem;line-height:1.15}
+.hint{font-size:1.3rem;margin:0}

@@ -1,5 +1,6 @@
 import { h, go, backButton } from '../../js/ui.js';
 import { getThemes } from '../../js/themes.js';
+import { picture } from '../../js/pictures.js';
 
 const KEY = 'juegos.impostor.v1';
 const MIN = 3, MAX = 20;
@@ -8,7 +9,7 @@ const used = new Set(); // para no repetir palabra mientras la app siga abierta
 const random = n => Math.floor(Math.random() * n);
 
 function loadConfig() {
-  return { players: 4, impostors: 1, themeId: '', hint: true, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+  return { players: 4, impostors: 1, themeId: '', hint: true, names: [], ...JSON.parse(localStorage.getItem(KEY) || '{}') };
 }
 function newRound(cfg, theme) {
   let pool = theme.words.filter(w => !used.has(theme.id + w.word));
@@ -25,6 +26,17 @@ function mount(root) {
   const show = (...nodes) => { root.replaceChildren(...nodes.filter(Boolean)); window.scrollTo(0, 0); };
   const quit = () => h('button', { className: 'back', onclick: () => { if (confirm('¿Salir de la partida?')) setup(); } }, '‹ Salir');
   const primary = (text, onclick) => h('button', { className: 'btn primary', onclick }, text);
+
+  const save = () => localStorage.setItem(KEY, JSON.stringify(cfg));
+  const playerName = i => cfg.names[i]?.trim() || `Jugador ${i + 1}`;
+  const nameInputs = () => Array.from({ length: cfg.players }, (_, i) => h('input', {
+    type: 'text', value: cfg.names[i] || '', placeholder: `Jugador ${i + 1}`, maxLength: 20, autocomplete: 'off',
+    ariaLabel: `Nombre del jugador ${i + 1}`, oninput: e => { cfg.names[i] = e.target.value; save(); } }));
+  function illustrated(raw, prefix = '', className = 'big') {
+    const { text, emoji } = picture(raw);
+    return [emoji && h('div', { className: 'picture', ariaHidden: 'true' }, emoji),
+      text && h('p', { className }, prefix + text)];
+  }
 
   function stepper(label, key, min, max) {
     const change = d => () => {
@@ -50,10 +62,11 @@ function mount(root) {
     show(backButton(), h('h1', {}, 'El Impostor'),
       stepper('Jugadores', 'players', MIN, MAX),
       stepper('Impostores', 'impostors', 1, maxImpostors(cfg.players)),
+      h('p', { className: 'muted' }, 'Nombres (opcional)'), ...nameInputs(),
       h('label', { className: 'row' }, h('span', {}, 'Temática'), select),
       h('label', { className: 'row' }, h('span', {}, 'Pista para impostores'), hint),
       primary('Empezar', () => {
-        localStorage.setItem(KEY, JSON.stringify(cfg));
+        save();
         pass(newRound(cfg, themes.find(t => t.id === cfg.themeId)), 0);
       }));
   }
@@ -63,7 +76,7 @@ function mount(root) {
     button.disabled = true; // evita que un doble toque destape la palabra del siguiente
     setTimeout(() => { button.disabled = false; }, 600);
     show(quit(), h('div', { className: 'stage' },
-      h('p', { className: 'muted' }, 'Pasa el móvil a'), h('h1', {}, `Jugador ${i + 1}`),
+      h('p', { className: 'muted' }, 'Pasa el móvil a'), h('h1', {}, playerName(i)),
       h('p', { className: 'muted' }, 'Que nadie más mire la pantalla.')), button);
   }
 
@@ -71,25 +84,27 @@ function mount(root) {
     const impostor = round.impostors.has(i);
     const last = i === cfg.players - 1;
     show(quit(), h('div', { className: 'stage' },
-      h('p', { className: 'muted' }, `Jugador ${i + 1}`),
-      impostor ? h('p', { className: 'big danger' }, 'Eres el impostor') : h('p', { className: 'big' }, round.secret.word),
-      impostor && cfg.hint && round.secret.hint && h('p', {}, 'Pista: ' + round.secret.hint)),
+      h('p', { className: 'muted' }, playerName(i)),
+      ...(impostor
+        ? [h('p', { className: 'big danger' }, 'Eres el impostor'),
+           ...(cfg.hint && round.secret.hint ? illustrated(round.secret.hint, 'Pista: ', 'hint') : [])]
+        : illustrated(round.secret.word)).filter(Boolean)),
       primary(last ? 'Ocultar y empezar' : 'Ocultar y pasar', () => last ? talk(round) : pass(round, i + 1)));
   }
 
   function talk(round) {
     show(quit(), h('div', { className: 'stage' },
-      h('p', { className: 'big' }, `Empieza el jugador ${round.starter + 1}`),
+      h('p', { className: 'big' }, `Empieza ${playerName(round.starter)}`),
       h('p', {}, 'Por turnos, cada uno dice una pista. Después votad en voz alta quién es el impostor.')),
       primary('Revelar impostores', () => { if (confirm('¿Ya habéis votado?')) result(round); }));
   }
 
   function result(round) {
-    const who = [...round.impostors].sort((a, b) => a - b).map(i => `Jugador ${i + 1}`).join(', ');
+    const who = [...round.impostors].sort((a, b) => a - b).map(playerName).join(', ');
     show(backButton(), h('div', { className: 'stage' },
       h('p', { className: 'muted' }, round.impostors.size > 1 ? 'Los impostores eran' : 'El impostor era'),
       h('p', { className: 'big danger' }, who),
-      h('p', { className: 'muted' }, 'La palabra era'), h('p', { className: 'big' }, round.secret.word)),
+      h('p', { className: 'muted' }, 'La palabra era'), ...illustrated(round.secret.word).filter(Boolean)),
       primary('Otra ronda', () => {
         const theme = getThemes().find(t => t.id === cfg.themeId);
         pass(newRound(cfg, theme), 0);
