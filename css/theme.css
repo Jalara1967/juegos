@@ -1,7 +1,7 @@
 /* Todos los colores y estilos base: cambia aquí el diseño */
 :root{
   --bg:#f4f5f7; --surface:#fff; --text:#1c1d21; --muted:#6b6f7a;
-  --primary:#4f46e5; --on-primary:#fff; --danger:#c62828; --border:#dfe1e6;
+  --primary:#4f46e5; --on-primary:#fff; --danger:#c62828; --ok:#15803d; --pass:#c2410c; --border:#dfe1e6;
   --radius:14px; --gap:12px;
   --font:-apple-system,system-ui,Roboto,sans-serif;
 }
