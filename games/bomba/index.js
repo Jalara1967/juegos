@@ -45,7 +45,7 @@ function mount(root) {
     const [min, max] = FUSES[cfg.fuse] || FUSES.media;
     const name = category(), start = Date.now();
     show(h('button', { className: 'back', onclick: setup }, '‹ Salir'),
-      h('div', { className: 'stage' }, h('p', { className: 'muted' }, 'Categoría'), h('p', { className: 'big' }, name),
+      h('div', { className: 'stage poster' }, h('p', { className: 'muted' }, 'Categoría'), h('p', { className: 'big' }, name),
         h('div', { className: 'picture ticking' }, '💣')));
     const tick = () => {
       tone(900, 0.05, 'square', 0.15);

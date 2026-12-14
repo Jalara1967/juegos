@@ -6,9 +6,9 @@ const root = document.querySelector('main');
 let cleanup; // un juego puede devolver una función para parar sensores o relojes
 
 function menu() {
-  root.append(h('h1', {}, 'Juegos'),
-    ...games.map(g => h('button', { className: 'card', onclick: () => go('juego/' + g.id) },
-      h('strong', {}, g.name), h('span', { className: 'muted' }, g.description))),
+  root.append(h('h1', { className: 'logo' }, 'Verbena'),
+    ...games.map(g => h('button', { className: 'card ticket', onclick: () => go('juego/' + g.id) },
+      h('span', {}, h('strong', {}, g.name), h('span', { className: 'muted' }, g.description)))),
     h('button', { className: 'btn', onclick: () => go('temas') }, 'Mis temáticas'));
 }
 function render() {

@@ -1,6 +1,7 @@
 import { h, go, backButton } from '../../js/ui.js';
 import { getThemes } from '../../js/themes.js';
 import { picture } from '../../js/pictures.js';
+import { celebrate } from '../../js/party.js';
 
 const KEY = 'juegos.guessup.v1';
 const TIMES = [30, 60, 90, 120];
@@ -73,7 +74,7 @@ function mount(root) {
     let queue = [], current, playing = false, armed = false, busy = false;
     const results = [];
     const clock = h('strong', {}, '');
-    const word = h('div', { className: 'word' });
+    const word = h('div', { className: 'word poster' });
     const answer = ok => {
       if (!playing || busy) return;
       busy = true;
@@ -137,6 +138,7 @@ function mount(root) {
       h('ul', { className: 'results' }, ...results.map(r => h('li', { className: r.ok ? 'ok' : 'pass' }, `${r.ok ? '✓' : '↷'} ${r.word}`))),
       primary('Otra vez', () => start(theme)),
       h('button', { className: 'btn', onclick: () => setup() }, 'Cambiar ajustes'));
+    if (score) celebrate();
   }
 
   setup();

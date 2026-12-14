@@ -1,7 +1,7 @@
 import { h, backButton } from '../../js/ui.js';
 import { getThemes } from '../../js/themes.js';
 import { picture } from '../../js/pictures.js';
-import { unlockAudio, tone, keepAwake, shuffle } from '../../js/party.js';
+import { unlockAudio, tone, keepAwake, shuffle, celebrate } from '../../js/party.js';
 import CARDS from './cards.js';
 
 const KEY = 'juegos.prohibida.v1';
@@ -58,7 +58,7 @@ function mount(root) {
     unlockAudio(); keepAwake(true);
     const t = game.turn % 2, end = Date.now() + cfg.time * 1000;
     let points = 0, locked = false;
-    const clock = h('strong', {}, `${cfg.time} s`), count = h('strong', {}, '0 puntos'), card = h('div', { className: 'stage' });
+    const clock = h('strong', {}, `${cfg.time} s`), count = h('strong', {}, '0 puntos'), card = h('div', { className: 'stage poster' });
     const next = () => {
       if (!game.queue.length) game.queue = shuffle(game.deck);
       const c = game.queue.pop();
@@ -95,6 +95,7 @@ function mount(root) {
     show(backButton(), h('div', { className: 'stage' }, h('div', { className: 'picture' }, a === b ? '🤝' : '🏆'),
       h('p', { className: 'big' }, a === b ? '¡Empate!' : `Gana ${team(a > b ? 0 : 1)}`)), scores(),
       primary('Nueva partida', setup));
+    celebrate();
   }
 
   setup();

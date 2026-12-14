@@ -1,6 +1,7 @@
 import { h, go, backButton } from '../../js/ui.js';
 import { getThemes } from '../../js/themes.js';
 import { picture } from '../../js/pictures.js';
+import { celebrate, unlockAudio } from '../../js/party.js';
 
 const KEY = 'juegos.impostor.v1';
 const MIN = 3, MAX = 20;
@@ -83,7 +84,7 @@ function mount(root) {
   function reveal(round, i) {
     const impostor = round.impostors.has(i);
     const last = i === cfg.players - 1;
-    show(quit(), h('div', { className: 'stage' },
+    show(quit(), h('div', { className: 'stage poster' },
       h('p', { className: 'muted' }, playerName(i)),
       ...(impostor
         ? [h('p', { className: 'big danger' }, 'Eres el impostor'),
@@ -96,12 +97,12 @@ function mount(root) {
     show(quit(), h('div', { className: 'stage' },
       h('p', { className: 'big' }, `Empieza ${playerName(round.starter)}`),
       h('p', {}, 'Por turnos, cada uno dice una pista. Después votad en voz alta quién es el impostor.')),
-      primary('Revelar impostores', () => { if (confirm('¿Ya habéis votado?')) result(round); }));
+      primary('Revelar impostores', () => { if (confirm('¿Ya habéis votado?')) { unlockAudio(); result(round); celebrate(); } }));
   }
 
   function result(round) {
     const who = [...round.impostors].sort((a, b) => a - b).map(playerName).join(', ');
-    show(backButton(), h('div', { className: 'stage' },
+    show(backButton(), h('div', { className: 'stage poster' },
       h('p', { className: 'muted' }, round.impostors.size > 1 ? 'Los impostores eran' : 'El impostor era'),
       h('p', { className: 'big danger' }, who),
       h('p', { className: 'muted' }, 'La palabra era'), ...illustrated(round.secret.word).filter(Boolean)),

@@ -45,3 +45,51 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--primary)}
 .banned{margin:0;font-size:1.4rem;color:var(--danger)}
 .ticking{animation:tick .5s infinite alternate}
 @keyframes tick{to{transform:scale(1.15)}}
+
+/* ---- Verbena ---- */
+body{font-weight:600;min-height:100vh;color-scheme:dark}
+main::before{content:'';height:44px;margin:0 -16px;background:url(../icons/bunting.svg) top center/390px 56px repeat-x}
+h1{font:400 1.9rem/1.15 var(--display);color:var(--accent);text-shadow:3px 3px 0 var(--primary);text-align:center;overflow-wrap:anywhere}
+.back{color:var(--accent);font-weight:800}
+button:active:not(:disabled){transform:scale(.96)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.btn{border:3px solid var(--text);border-radius:30px;background:transparent;font:400 1.05rem var(--display)}
+.btn.primary{background:var(--primary);border-color:var(--text)}
+.btn.step{border-radius:50%;height:48px;padding:0}
+.card{border:0}
+select,input[type=text],textarea{background:#fff;color:var(--night);border-color:var(--pink)}
+.row{border-width:2px}
+.play{background:var(--bg)}
+.play.ok{background:var(--ok)}
+.play.pass{background:var(--pass)}
+.results .ok{color:var(--ok-text)}
+.results .pass{color:var(--pass-text)}
+.big,.huge{font-family:var(--display);font-weight:400}
+.big{font-size:2rem}
+
+/* Menú: entradas de tómbola */
+main h1.logo{font-size:3.2rem;margin:4px 0 8px}
+.ticket{--c:var(--pink);position:relative;display:flex;align-items:center;min-height:108px;padding:0;background:var(--c);color:var(--night);border-radius:10px;counter-increment:ticket;
+  -webkit-mask:radial-gradient(12px at calc(100% - 82px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(12px at calc(100% - 82px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
+          mask:radial-gradient(12px at calc(100% - 82px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(12px at calc(100% - 82px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+.ticket:nth-of-type(4n+2){--c:var(--accent)}
+.ticket:nth-of-type(4n+3){--c:var(--teal)}
+.ticket:nth-of-type(4n){--c:var(--orange)}
+.ticket>span{flex:1;padding:14px 16px}
+.ticket strong{font:400 1.35rem/1.15 var(--display)}
+.ticket .muted{color:var(--night);font-weight:800}
+.ticket::after{content:counter(ticket);width:82px;align-self:stretch;margin:12px 0;border-left:3px dashed var(--night);display:flex;align-items:center;justify-content:center;font:400 2rem var(--display)}
+
+/* Cartel para la palabra */
+.stage.poster{background:var(--accent);color:var(--night);border:8px dotted var(--primary);border-radius:160px 160px 24px 24px;padding:32px 16px 20px;animation:pop .3s ease-out}
+.poster .muted{color:var(--night)}
+.poster .big.danger,.poster .banned{color:#a3103f}
+.poster .banned{font-weight:800}
+.play .stage.poster,.play .word.poster{min-height:0}
+.word.poster{background:var(--accent);color:var(--night);border:6px dotted var(--primary);border-radius:24px}
+.play.ok .word.poster,.play.pass .word.poster{background:transparent;border-color:transparent;color:#fff}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:2;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.confetti{display:none}}

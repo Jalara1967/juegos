@@ -21,3 +21,16 @@ export function keepAwake(on) {
   if (!on) { lock?.release().catch(() => {}); lock = undefined; return; }
   navigator.wakeLock?.request('screen').then(l => { if (wanted) lock = l; else l.release(); }).catch(() => {});
 }
+
+export function fanfare() { unlockAudio(); [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 0.25, 'triangle'), i * 120)); }
+export function confetti() {
+  const colors = ['#ff4f9a', '#ffd23f', '#3ee0c8', '#ff7a2f'];
+  for (let i = 0; i < 70; i++) {
+    const p = document.createElement('i');
+    p.className = 'confetti';
+    p.style.cssText = `left:${Math.random() * 100}%;background:${colors[i % 4]};animation-duration:${1.6 + Math.random() * 1.6}s;animation-delay:${Math.random() * 0.4}s`;
+    document.body.append(p);
+    setTimeout(() => p.remove(), 3800);
+  }
+}
+export function celebrate() { fanfare(); confetti(); }
